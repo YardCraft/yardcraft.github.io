@@ -41,6 +41,26 @@ function render(data) {
   return pages;
 }
 
+function announcementIndex(posts) {
+  if (posts.length > 1024) throw new Error('В индексе анонсов допускается до 1024 записей');
+  const text = (value, limit, field, id) => {
+    const normalized = value.replace(/\s+/gu, ' ').trim();
+    if (!normalized || normalized.length > limit || /[\p{Cc}\p{Cs}]/u.test(normalized)) {
+      throw new Error('Индекс анонсов: некорректное поле ' + field + ' у ' + id);
+    }
+    return normalized;
+  };
+  const entries = posts.toReversed().map(post => {
+    const { id, slug } = post;
+    if (id.length > 100 || slug.length > 100) throw new Error('Слишком длинный ID или slug: ' + id);
+    if (post.announce !== true) return { id, slug };
+    return { id, slug, title: text(post.title, 256, 'title', id), summary: text(post.summary, 768, 'summary', id) };
+  });
+  const json = JSON.stringify({ version: 1, posts: entries }) + '\n';
+  if (Buffer.byteLength(json) > 512 * 1024) throw new Error('Индекс анонсов превышает 512 КиБ');
+  return json;
+}
+
 function writeSite(pages, resources) {
   const parent = dirname(output);
   mkdirSync(parent, { recursive: true });
@@ -92,8 +112,8 @@ function writeSite(pages, resources) {
 
 try {
   const args = process.argv.slice(2);
-  if (args.length > 1 || (args.length === 1 && args[0] !== '--check')) {
-    throw new Error('Команда: node _tools/build.mjs [--check]');
+  if (new Set(args).size !== args.length || args.some(arg => !['--check', '--publication-index'].includes(arg))) {
+    throw new Error('Команда: node _tools/build.mjs [--check] [--publication-index]');
   }
   const data = load(root);
   const resources = new Set(staticFiles);
@@ -105,7 +125,8 @@ try {
     }
   }
   const pages = render(data);
-  if (args.length) console.log('Проверка пройдена. Страниц: ' + pages.size);
+  if (args.includes('--publication-index')) pages.set('journal/announcements.json', announcementIndex(data.posts));
+  if (args.includes('--check')) console.log('Проверка пройдена. Файлов: ' + pages.size);
   else {
     writeSite(pages, resources);
     console.log('Сгенерировано страниц: ' + pages.size + '. Каталог: ' + output);

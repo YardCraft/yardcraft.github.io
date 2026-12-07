@@ -152,11 +152,14 @@ export function load(root) {
     const at = '_content/posts/' + entry.name;
     if (!entry.isFile() || !/^[a-z0-9-]+\.json$/.test(entry.name)) fail(at, 'ожидается JSON-файл публикации');
     const post = read(at);
-    record(post, at, ['id', 'slug', 'title', 'date', 'category', 'summary', 'body'], ['cover']);
+    record(post, at, ['id', 'slug', 'title', 'date', 'category', 'summary', 'body'], ['cover', 'announce']);
     id(post.id, at + '.id');
     id(post.slug, at + '.slug');
     if (entry.name !== post.id + '.json') fail(at + '.id', 'должен совпадать с именем файла');
     for (const key of ['title', 'summary']) string(post[key], at + '.' + key);
+    if (Object.hasOwn(post, 'announce') && typeof post.announce !== 'boolean') {
+      fail(at + '.announce', 'ожидается true или false');
+    }
     string(post.date, at + '.date');
     const date = new Date(post.date + 'T00:00:00Z');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(post.date) || post.date.startsWith('0000') ||
