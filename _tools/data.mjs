@@ -209,8 +209,8 @@ export function load(root) {
     cover(home.event.image, at + '.image');
     if (home.event.journalSlug != null) {
       id(home.event.journalSlug, at + '.journalSlug');
-      if (!posts.some(post => post.slug === home.event.journalSlug && post.category === 'events')) {
-        fail(at + '.journalSlug', 'публикация категории «События» не найдена');
+      if (!posts.some(post => post.slug === home.event.journalSlug)) {
+        fail(at + '.journalSlug', 'публикация не найдена');
       }
     }
   }

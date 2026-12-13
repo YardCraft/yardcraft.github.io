@@ -1,12 +1,14 @@
 {
-    "mode":  "event",
     "event":  {
-                  "title":  "\tТысячу зим спустя",
-                  "description":  "Окова пала. Врата в Незер открыты.",
+                  "title":  "Обновление сборки 2.1",
+                  "description":  "Новые возможности, торговля, судебная система и многое другое. Обновление 2.1 уже доступно!",
+                  "journalSlug":  "yardcraft-2-1",
                   "image":  {
-                                "src":  "assets/images/019-a-thousand-winters-later.png",
-                                "alt":  "Окова пала. Врата в Незер открыты."
-                            },
-                  "journalSlug":  "a-thousand-winters-later"
-              }
+                                "src":  "assets/images/023-yardcraft-2-1.png",
+                                "alt":  "YardCraft — обновление сборки 2.1",
+                                "width":  1672,
+                                "height":  941
+                            }
+              },
+    "mode":  "event"
 }
