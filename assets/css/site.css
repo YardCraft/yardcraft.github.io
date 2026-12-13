@@ -49,7 +49,7 @@ body {
 main { flex: 1; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: var(--gold); text-underline-offset: .25em; }
-a:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+:is(a, button, summary):focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 h1, h2, h3, h4 { margin: 0; line-height: 1.2; font-family: var(--mono); }
 h1 { font-size: clamp(2rem, 5vw, 3.625rem); letter-spacing: -.045em; }
 h2 { font-size: clamp(1.375rem, 3vw, 1.8rem); }
@@ -112,6 +112,7 @@ ul, ol { padding-inline-start: 1.5rem; }
   font-weight: 700;
   transition: background-color 160ms ease, border-color 160ms ease;
 }
+button.button { font-family: inherit; cursor: pointer; }
 .button:hover { border-color: var(--copper-light); background: var(--raised); }
 .button.primary:hover { border-color: var(--ink); background: var(--ink); }
 .plain-action { padding-inline: .375rem; }
@@ -142,7 +143,6 @@ ul, ol { padding-inline-start: 1.5rem; }
 .hero-brand { background: var(--background); }
 .hero-brand img { width: clamp(19rem, 36vw, 27rem); max-width: none; }
 .event-surface { background: linear-gradient(145deg, var(--raised), var(--background)); }
-.event-project { margin-top: 1rem; }
 .legacy p { display: none; }
 .legacy p:target { display: block; margin-top: 1rem; padding: .75rem; border: 1px solid var(--line); }
 
@@ -200,12 +200,37 @@ ul, ol { padding-inline-start: 1.5rem; }
 .build-card ul { margin: 0; }
 .facts { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin: 0; font-size: .875rem; }
 .facts dd { margin: 0; font-size: 1rem; font-weight: 700; }
+.build-archive summary {
+  padding: .75rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+}
+.build-archive summary::marker { color: var(--gold); }
+.build-archive summary h2 { display: inline; margin-inline-start: .25rem; }
 .steps { margin-block: 1rem 1.5rem; list-style-position: outside; padding-left: 2rem; }
 .steps li { padding: 1rem .75rem 1rem .25rem; border-bottom: 1px solid var(--line); }
 .steps li li { padding: 0; border: 0; }
 .steps > li::marker { color: var(--gold); font-weight: 700; }
 .steps h3, .steps p { margin-bottom: .5rem; }
 .steps li:target, #install:target, #latest:target { outline: 1px solid var(--edge); outline-offset: .25rem; }
+
+.support { margin-inline: auto; }
+.support-panel {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--copper);
+  background: var(--surface);
+}
+.support-panel > p, .support > p, .copy-status, .bank-details dt { color: var(--muted); }
+.bank-details { display: grid; gap: .75rem; margin: 0; user-select: text; }
+.bank-details > div + div { padding-top: .75rem; border-top: 1px solid var(--line); }
+.bank-details dt { font-size: .875rem; }
+.bank-details dd { margin: 0; font-weight: 700; }
+.copy-status:not(:empty) { margin-top: .5rem; }
+.support > p { margin-top: 1rem; }
 
 @media (max-width: 48rem) {
   .hero { grid-template-columns: 1fr; }
@@ -217,11 +242,18 @@ ul, ol { padding-inline-start: 1.5rem; }
   .header-inner { flex-direction: column; align-items: flex-start; gap: 0; padding-bottom: .5rem; }
   .logo { height: 3.5rem; width: 8rem; }
   .logo img { width: 8rem; }
-  .navigation a, .filters a { padding-inline: .625rem; }
+  .navigation { gap: .25rem; }
+  .navigation a { padding-inline: .375rem; }
+  .filters a { padding-inline: .625rem; }
   .hero { min-height: 0; padding: 1.125rem; }
   .hero-brand img { width: clamp(13rem, 70vw, 22rem); }
   .build-grid, .post-card.has-cover { grid-template-columns: 1fr; }
   .footer-inner { padding-block: .75rem; }
+}
+
+@media (max-width: 22.5rem) {
+  .navigation { gap: .125rem; }
+  .navigation a { padding-inline: .1875rem; font-size: .8125rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

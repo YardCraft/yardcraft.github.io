@@ -3,10 +3,17 @@
     "id": "yardcraft",
     "name": "YardCraft",
     "description": "Основная клиентская сборка для обычных компьютеров.",
-    "version": "2.0",
+    "version": "2.1",
     "minecraftVersion": "26.2",
-    "downloadUrl": "https://github.com/bobesmogh/YardCraft/releases/download/v2.0/Yardcraft_v2.0.zip",
+    "downloadUrl": "https://github.com/YardCraft/yardcraft.github.io/releases/download/client-v2.1/YardCraft_v2.1.zip",
+    "downloadSizeBytes": 102716641,
     "archive": [
+      {
+        "version": "2.0",
+        "minecraftVersion": "26.2",
+        "downloadUrl": "https://github.com/bobesmogh/YardCraft/releases/download/v2.0/Yardcraft_v2.0.zip",
+        "downloadSizeBytes": 49661757
+      },
       {
         "version": "1.1",
         "minecraftVersion": "26.2",
@@ -18,10 +25,17 @@
     "id": "yardcraft-potato",
     "name": "YardCraft Potato",
     "description": "Облегчённая клиентская сборка для слабых компьютеров.",
-    "version": "2.0",
+    "version": "2.1",
     "minecraftVersion": "26.2",
-    "downloadUrl": "https://github.com/bobesmogh/YardCraft/releases/download/v2.0/YardCraftpotato_v2.0.zip",
+    "downloadUrl": "https://github.com/YardCraft/yardcraft.github.io/releases/download/client-v2.1/YardCraftpotato_v2.1.zip",
+    "downloadSizeBytes": 197255888,
     "archive": [
+      {
+        "version": "2.0",
+        "minecraftVersion": "26.2",
+        "downloadUrl": "https://github.com/bobesmogh/YardCraft/releases/download/v2.0/YardCraftpotato_v2.0.zip",
+        "downloadSizeBytes": 25882705
+      },
       {
         "version": "1.1",
         "minecraftVersion": "26.2",

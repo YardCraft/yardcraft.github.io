@@ -2,7 +2,8 @@ import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const stepIds = Array.from({ length: 8 }, (_, i) => 'step-' + (i + 1));
+export const legacyInstallAnchors = ['install', 'tab-install', 'panel-install'];
+const legacyStepIds = ['step-1', 'step-2', 'step-3', 'step-4', 'step-5', 'step-6', 'step-7', 'step-8'];
 const ascii = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
 function fail(at, reason) {
@@ -51,14 +52,14 @@ function https(value, at, download = false) {
   if (download && (!/\.zip$/i.test(parsed.pathname) || parsed.hash)) fail(at, 'ожидается адрес ZIP без фрагмента');
 }
 
-function link(value, at) {
+function link(value, at, buildAnchors) {
   if (value && Object.hasOwn(value, 'url')) {
     record(value, at, ['label', 'url']);
     https(value.url, at + '.url');
   } else {
     record(value, at, ['label', 'route'], ['fragment']);
-    if (!['home', 'journal', 'builds', 'legacy'].includes(value.route)) fail(at + '.route', 'неизвестный раздел');
-    if (Object.hasOwn(value, 'fragment') && (value.route !== 'builds' || !['latest', 'install', ...stepIds].includes(value.fragment))) {
+    if (!['home', 'journal', 'builds', 'support', 'legacy'].includes(value.route)) fail(at + '.route', 'неизвестный раздел');
+    if (Object.hasOwn(value, 'fragment') && (value.route !== 'builds' || !buildAnchors.has(value.fragment))) {
       fail(at + '.fragment', 'неизвестный якорь');
     }
   }
@@ -105,13 +106,29 @@ export function load(root) {
     if (value != null) image(value, at);
   }
 
+  const install = read('_content/install.json');
+  record(install, 'install.json', ['title', 'steps']);
+  string(install.title, 'install.json.title');
+  list(install.steps, 'install.json.steps', (step, at) => {
+    record(step, at, ['id', 'title', 'body']);
+    id(step.id, at + '.id');
+    if (!/^step-[1-9]\d*$/.test(step.id)) fail(at + '.id', 'ожидается постоянный якорь вида step-N');
+    string(step.title, at + '.title');
+  }, 1);
+  unique(install.steps, 'id', 'install.json.steps');
+  const currentStepIds = new Set(install.steps.map(step => step.id));
+  const retiredStepIds = legacyStepIds.filter(step => !currentStepIds.has(step));
+  const buildAnchors = new Set(['latest', 'install', ...currentStepIds, ...retiredStepIds]);
+
   function body(blocks, at) {
     list(blocks, at, (block, here) => {
       switch (block?.type) {
         case 'paragraph':
           record(block, here, ['type', 'text'], ['links']);
           string(block.text, here + '.text');
-          if (Object.hasOwn(block, 'links')) list(block.links, here + '.links', link);
+          if (Object.hasOwn(block, 'links')) {
+            list(block.links, here + '.links', (entry, where) => link(entry, where, buildAnchors));
+          }
           break;
         case 'heading':
           record(block, here, ['type', 'text']);
@@ -132,9 +149,13 @@ export function load(root) {
   }
 
   function version(value, at, extra = []) {
-    record(value, at, ['version', 'minecraftVersion', 'downloadUrl', ...extra], ['requirements', 'changes', 'image']);
+    record(value, at, ['version', 'minecraftVersion', 'downloadUrl', ...extra], ['downloadSizeBytes', 'requirements', 'changes', 'image']);
     for (const key of ['version', 'minecraftVersion']) string(value[key], at + '.' + key);
     https(value.downloadUrl, at + '.downloadUrl', true);
+    if (Object.hasOwn(value, 'downloadSizeBytes') &&
+        (!Number.isSafeInteger(value.downloadSizeBytes) || value.downloadSizeBytes < 1)) {
+      fail(at + '.downloadSizeBytes', 'ожидается положительное целое количество байт');
+    }
     for (const key of ['requirements', 'changes']) {
       if (Object.hasOwn(value, key)) list(value[key], at + '.' + key, string);
     }
@@ -205,15 +226,22 @@ export function load(root) {
   }, 1);
   unique(builds, 'id', 'builds.json');
 
-  const install = read('_content/install.json');
-  record(install, 'install.json', ['title', 'steps']);
-  string(install.title, 'install.json.title');
-  list(install.steps, 'install.json.steps', (step, at) => {
-    record(step, at, ['title', 'body']);
-    string(step.title, at + '.title');
-    body(step.body, at + '.body');
-  }, stepIds.length);
-  if (install.steps.length !== stepIds.length) fail('install.json.steps', 'для прежних якорей нужны ровно восемь шагов');
+  install.steps.forEach((step, index) => body(step.body, 'install.json.steps[' + index + '].body'));
 
-  return { site, home, posts, builds, install, stepIds };
+  const support = read('_content/support.json');
+  record(support, 'support.json', ['title', 'paragraphs', 'bankDetails']);
+  string(support.title, 'support.json.title');
+  list(support.paragraphs, 'support.json.paragraphs', string, 1);
+  const fields = { recipient: null, account: 20, bank: null, bic: 9, correspondentAccount: 20, inn: 10, kpp: 9 };
+  record(support.bankDetails, 'support.json.bankDetails', Object.keys(fields));
+  for (const [key, length] of Object.entries(fields)) {
+    const at = 'support.json.bankDetails.' + key;
+    const value = support.bankDetails[key];
+    string(value, at);
+    if (length && (value.length !== length || !/^\d+$/.test(value))) {
+      fail(at, 'ожидается строка из ' + length + ' цифр');
+    }
+  }
+
+  return { site, home, posts, builds, install, retiredStepIds, support };
 }

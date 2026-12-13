@@ -4,5 +4,14 @@ function followLegacyLink() {
   if (link) location.replace(link.href);
 }
 
-followLegacyLink();
-window.addEventListener('hashchange', followLegacyLink);
+const instruction = document.querySelector('[data-legacy-instruction]');
+if (instruction) {
+  const target = new URL(instruction.href);
+  const hash = location.hash.slice(1);
+  target.search = location.search;
+  if (instruction.dataset.stepIds.split(' ').includes(hash)) target.hash = hash;
+  location.replace(target.href);
+} else {
+  followLegacyLink();
+  window.addEventListener('hashchange', followLegacyLink);
+}

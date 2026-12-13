@@ -3,13 +3,13 @@ export const escape = value => String(value).replace(/[&<>"']/g, mark => ({
 })[mark]);
 
 export function layout(ctx, page) {
-  const nav = Object.entries({ home: 'Главная', journal: 'Журнал', builds: 'Сборки' })
+  const nav = Object.entries({ home: 'Главная', journal: 'Журнал', builds: 'Сборки', support: 'Поддержка' })
     .map(([key, label]) => '<a href="' + ctx.route(key) + '"' +
       (page.section === key ? ' aria-current="' + (page.path === ctx.route(key) ? 'page' : 'location') + '"' : '') +
       '>' + label + '</a>').join('');
   const title = page.title ? page.title + ' · ' + ctx.site.projectName : ctx.site.projectName;
   const description = page.description || ctx.site.description;
-  const canonical = ctx.canonical(page.path);
+  const canonical = ctx.canonical(page.canonicalPath ?? page.path);
   const html = `<!doctype html>
 <html lang="ru" data-font="a">
 <head>
@@ -30,7 +30,7 @@ export function layout(ctx, page) {
   <link rel="preload" href="${ctx.url('fonts/Monocraft-Regular.woff2')}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${ctx.url('assets/css/site.css')}">
   <link rel="icon" href="${ctx.url('YardCraft.png')}" type="image/png">
-  ${page.section === 'home' ? '<script defer src="' + ctx.url('assets/js/legacy-links.js') + '"></script>' : ''}
+  ${page.script ? '<script defer src="' + ctx.url('assets/js/' + page.script) + '"></script>' : ''}
 </head>
 <body>
   <a class="skip" href="#main">К содержимому</a>
@@ -45,7 +45,7 @@ export function layout(ctx, page) {
   <main id="main" class="wrap" tabindex="-1">${page.content}</main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>${escape(ctx.site.projectName)}</span>
+      <a class="button" href="${ctx.route('support')}">Поддержать проект</a>
       <nav class="footer-nav" aria-label="В подвале">${nav}</nav>
     </div>
   </footer>

@@ -4,17 +4,17 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { load } from './data.mjs';
-import { articlePage, buildsPage, homePage, journalPage } from '../_templates/pages.mjs';
+import { legacyInstallAnchors, load } from './data.mjs';
+import { articlePage, buildsPage, homePage, journalPage, legacyInstructionPage, supportPage } from '../_templates/pages.mjs';
 
 const root = realpathSync(fileURLToPath(new URL('..', import.meta.url)));
 const base = '/';
 const output = join(root, 'build', 'site');
 const marker = '.yardcraft-generated';
 const staticFiles = [
-  'Instruction.html', 'YardCraft.png', 'fonts/Monocraft-Regular.otf',
+  'YardCraft.png', 'fonts/Monocraft-Regular.otf',
   'fonts/Monocraft-Bold.otf', 'fonts/Monocraft-Regular.woff2', 'fonts/Monocraft-Bold.woff2',
-  'fonts/OFL.txt', 'assets/css/site.css', 'assets/js/legacy-links.js'
+  'fonts/OFL.txt', 'assets/css/site.css', 'assets/js/legacy-links.js', 'assets/js/support-copy.js'
 ];
 
 function collectImages(value, resources) {
@@ -26,13 +26,15 @@ function collectImages(value, resources) {
 function render(data) {
   const url = path => base + path;
   const canonical = path => new URL(path, 'https://yardcraft.github.io').href;
-  const route = key => url({ home: '', journal: 'journal/', builds: 'builds/', legacy: 'Instruction.html' }[key]);
+  const route = key => url({ home: '', journal: 'journal/', builds: 'builds/', support: 'support/', legacy: 'Instruction.html' }[key]);
   const categoryPath = category => category === 'all' ? 'journal/' : 'journal/' + category + '/';
   const postPath = slug => 'journal/posts/' + slug + '/';
-  const ctx = { ...data, url, canonical, route, categoryUrl: key => url(categoryPath(key)), postUrl: slug => url(postPath(slug)) };
+  const ctx = { ...data, legacyInstallAnchors, url, canonical, route, categoryUrl: key => url(categoryPath(key)), postUrl: slug => url(postPath(slug)) };
   const pages = new Map([
     ['index.html', homePage(ctx)],
-    ['builds/index.html', buildsPage(ctx)]
+    ['builds/index.html', buildsPage(ctx)],
+    ['support/index.html', supportPage(ctx)],
+    ['Instruction.html', legacyInstructionPage(ctx)]
   ]);
   for (const category of ['all', ...Object.keys(data.site.categories)]) {
     pages.set(categoryPath(category) + 'index.html', journalPage(ctx, category));

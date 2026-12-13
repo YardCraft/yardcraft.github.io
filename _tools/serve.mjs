@@ -6,6 +6,7 @@ import { extname, join } from 'node:path';
 const root = fileURLToPath(new URL('../build/site/', import.meta.url));
 const types = new Map([
   ['.html', 'text/html; charset=utf-8'], ['.css', 'text/css; charset=utf-8'],
+  ['.json', 'application/json; charset=utf-8'],
   ['.js', 'text/javascript; charset=utf-8'], ['.otf', 'font/otf'], ['.woff2', 'font/woff2'],
   ['.png', 'image/png'], ['.jpg', 'image/jpeg'], ['.jpeg', 'image/jpeg'],
   ['.gif', 'image/gif'], ['.webp', 'image/webp'], ['.avif', 'image/avif'],
