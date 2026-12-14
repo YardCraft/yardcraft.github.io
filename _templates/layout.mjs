@@ -3,8 +3,10 @@ export const escape = value => String(value).replace(/[&<>"']/g, mark => ({
 })[mark]);
 
 export function layout(ctx, page) {
-  const nav = Object.entries({ home: 'Главная', journal: 'Журнал', builds: 'Сборки', support: 'Поддержка' })
-    .map(([key, label]) => '<a href="' + ctx.route(key) + '"' +
+  const nav = Object.entries({ home: 'Главная', map: 'Карта', journal: 'Журнал', builds: 'Сборки', support: 'Поддержка' })
+    .map(([key, label]) => key === 'map'
+      ? `<a href="https://yardcraft.dynmap.xyz/" target="_blank" rel="noopener noreferrer">${label}</a>`
+      : '<a href="' + ctx.route(key) + '"' +
       (page.section === key ? ' aria-current="' + (page.path === ctx.route(key) ? 'page' : 'location') + '"' : '') +
       '>' + label + '</a>').join('');
   const title = page.title ? page.title + ' · ' + ctx.site.projectName : ctx.site.projectName;
